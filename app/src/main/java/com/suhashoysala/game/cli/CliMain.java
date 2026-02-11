@@ -1,9 +1,9 @@
 package com.suhashoysala.game.cli;
 
+import java.util.Scanner;
+
 import com.suhashoysala.game.model.GameMode;
 import com.suhashoysala.game.state.GameState;
-
-import java.util.Scanner;
 
 /**
  * CLI entrypoint: prompts for mode and initializes the single `GameState`.
@@ -28,8 +28,13 @@ public class CliMain {
         }
 
         // Initialize the global GameState with the chosen mode and a concrete game impl
-        InteractiveCliGame impl = new InteractiveCliGame();
-        GameState.INSTANCE.initialize(mode, providedWord, impl);
-        impl.startInteractive();
+        try(InteractiveCliGame impl = new InteractiveCliGame()) {
+            GameState.INSTANCE.initialize(mode, providedWord, impl);
+            impl.startInteractive();
+        } catch (Exception e) {
+            System.err.println("Error during game execution: " + e.getMessage());
+        } finally {
+            scanner.close();
+        }
     }
 }

@@ -1,5 +1,9 @@
 package com.suhashoysala.game.model;
 
+import java.util.HashMap;
+import java.util.Map;
+
+import com.suhashoysala.game.dict.Dictionary;
 import com.suhashoysala.game.state.GameState;
 
 /**
@@ -9,12 +13,12 @@ import com.suhashoysala.game.state.GameState;
 public final class Guess {
     private final String secretWord;
     private final String guess;
-    private final int dogs;
-    private final int cats;
+    private final Integer dogs;
+    private final Integer cats;
     private final int guessNumber;
 
     // private constructor: does not register the instance
-    private Guess(String secretWord, String guess, int cats, int dogs, int guessNumber) {
+    private Guess(String secretWord, String guess, Integer cats, Integer dogs, int guessNumber) {
         this.secretWord = secretWord;
         this.guess = guess;
         this.cats = cats;
@@ -33,6 +37,16 @@ public final class Guess {
         String secret = GameState.INSTANCE.getSecretWord();
         String guess = guessInput == null ? "" : guessInput.toLowerCase();
 
+        if (Dictionary.getFourLetterWords() != null && !Dictionary.getFourLetterWords().isEmpty()) {
+            if (guess.length() != secret.length()) {
+                throw new IllegalArgumentException("Guess must be " + secret.length() + " letters");
+            }
+
+            if (!Dictionary.getFourLetterWords().contains(guess)) {
+                throw new IllegalArgumentException("Guess must be a valid word");
+            }
+        }
+
         int catsCount = 0;
         int dogsCount = 0;
         boolean[] matchedSecret = new boolean[secret.length()];
@@ -46,14 +60,23 @@ public final class Guess {
                 matchedGuess[i] = true;
             }
         }
+
+        Map<Character, Integer> unmatchedSecretChars = new HashMap<>();
+
+        for (int i = 0; i < secret.length(); i++) {
+            if (!matchedSecret[i]) {
+                char c = secret.charAt(i);
+                unmatchedSecretChars.put(c, unmatchedSecretChars.getOrDefault(c, 0) + 1);
+            }
+        }
+
         for (int i = 0; i < guess.length(); i++) {
-            if (i < matchedGuess.length && matchedGuess[i]) continue;
-            for (int j = 0; j < secret.length(); j++) {
-                if (matchedSecret[j]) continue;
-                if (i < guess.length() && guess.charAt(i) == secret.charAt(j)) {
+            if (!matchedGuess[i]) {
+                char c = guess.charAt(i);
+                Integer count = unmatchedSecretChars.get(c);
+                if (count != null && count > 0) {
                     dogsCount++;
-                    matchedSecret[j] = true;
-                    break;
+                    unmatchedSecretChars.put(c, count - 1);
                 }
             }
         }
@@ -69,6 +92,12 @@ public final class Guess {
         Guess g = new Guess(secret, guess, catsCount, dogsCount, guessNumber);
         GameState.INSTANCE.recordGuess(g); // register after fully constructed
         return g;
+    }   
+
+    public static Guess errorGuess(String guessInput, Guess lastGuess, String errorMessage) {
+        String secret = GameState.INSTANCE.getSecretWord();
+        String guess = guessInput == null ? "" : guessInput.toLowerCase();
+        return new Guess(secret, guess, null, null, lastGuess.guessNumber);
     }
 
     public String getWord() {
@@ -85,5 +114,9 @@ public final class Guess {
 
     public String getGuess() {
         return guess;
+    }
+
+    public int getGuessNumber() {
+        return guessNumber;
     }
 }

@@ -1,14 +1,13 @@
 package com.suhashoysala.game.state;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 import com.suhashoysala.game.Game;
 import com.suhashoysala.game.dict.Dictionary;
 import com.suhashoysala.game.model.GameMode;
 import com.suhashoysala.game.model.Guess;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Random;
 
 /**
  * Single application game state. Use `initialize(mode, optionalSecret)` at startup
@@ -38,7 +37,7 @@ public final class GameState {
             }
             this.secretWord = providedSecretWord.toLowerCase();
         } else {
-            var words = Dictionary.loadFourLetterWords();
+            var words = Dictionary.getFourLetterWords();
             if (words == null || words.isEmpty()) {
                 // fallback
                 this.secretWord = "word";
@@ -50,10 +49,14 @@ public final class GameState {
         this.initialized = true;
     }
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
     public Game getGame() {
         ensureInit();
         return game;
     }
+
+    // alternate accessor kept for internal use if needed
+    public Game getGameIgnoredForSerialization() { return game; }
 
     public String getSecretWord() {
         ensureInit();

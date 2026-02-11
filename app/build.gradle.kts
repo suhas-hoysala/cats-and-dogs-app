@@ -10,6 +10,8 @@ plugins {
     application
 }
 
+import org.gradle.api.file.DuplicatesStrategy
+
 import com.suhashoysala.gradle.GenerateFourLetterWordsTask
 
 repositories {
@@ -25,6 +27,8 @@ dependencies {
 
     // This dependency is used by the application.
     implementation(libs.guava)
+    // JSON serialization
+    implementation("com.fasterxml.jackson.core:jackson-databind:2.15.2")
 }
 
 // Apply a specific Java toolchain to ease working on different environments.
@@ -52,12 +56,17 @@ val fatMainClass = execMainClassProp ?: application.mainClass.get()
 
 tasks.register<Jar>("fatJar") {
     archiveClassifier.set("all")
+    // avoid errors from duplicate META-INF files when unpacking dependency jars
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     manifest {
         attributes["Main-Class"] = fatMainClass
     }
     from(sourceSets.main.get().output)
     val runtimeClasspath = configurations.runtimeClasspath.get()
+    // expand dependency jars into the fat jar, excluding duplicate metadata
     from({ runtimeClasspath.filter { it.name.endsWith(".jar") }.map { zipTree(it) } })
+    // drop signature and license files that commonly duplicate
+    exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "META-INF/LICENSE", "META-INF/LICENSE.txt", "META-INF/NOTICE")
 }
 
 // Wordlist generation: download a word-source and filter four-letter words into resources

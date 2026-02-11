@@ -17,6 +17,15 @@ import java.util.stream.Collectors;
 public final class Dictionary {
     private static final String RESOURCE = "four-letter-words.txt";
 
+    private static final Set<String> FOUR_LETTER_WORDS;
+    static {
+        // sanity check: ensure the resource is present at startup
+        if (Dictionary.class.getClassLoader().getResourceAsStream(RESOURCE) == null) {
+            System.err.println("Warning: Dictionary resource '" + RESOURCE + "' not found. No words will be available.");
+        }
+        FOUR_LETTER_WORDS = loadFourLetterWords();
+    }
+
     private Dictionary() {}
 
     public static Set<String> loadFourLetterWords() {
@@ -29,5 +38,9 @@ public final class Dictionary {
         } catch (Exception e) {
             return Collections.emptySet();
         }
+    }
+
+    public static Set<String> getFourLetterWords() {
+        return Collections.unmodifiableSet(FOUR_LETTER_WORDS);
     }
 }
