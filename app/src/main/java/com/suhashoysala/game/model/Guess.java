@@ -90,9 +90,9 @@ public final class Guess {
         }
 
         Guess g = new Guess(secret, guess, catsCount, dogsCount, guessNumber);
-        GameState.INSTANCE.recordGuess(g); // register after fully constructed
+        GameState.INSTANCE.recordGuess(g);
         return g;
-    }   
+    }
 
     public static Guess errorGuess(String guessInput, Guess lastGuess, String errorMessage) {
         String secret = GameState.INSTANCE.getSecretWord();

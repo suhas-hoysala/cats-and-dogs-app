@@ -1,0 +1,24 @@
+{
+  "rules": {
+    ".read": "auth != null",
+    ".write": "auth != null",
+    "waiting": {
+      "$pushId": {
+        ".write": "auth != null && newData.child('uid').val() === auth.uid",
+        ".validate": "newData.hasChild('uid') && newData.child('uid').isString()"
+      }
+    },
+    "matches": {
+      "$matchId": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        "scores": {
+          ".validate": "newData.keys().length <= 10"
+        },
+        "rounds": {
+          ".validate": "newData.isArray() || newData === null"
+        }
+      }
+    }
+  }
+}

@@ -20,8 +20,8 @@ public final class GameState {
     private volatile boolean initialized = false;
     private GameMode mode;
     private String secretWord;
-    private Game game;
     private final List<Guess> guesses = new ArrayList<>();
+    private final List<String> previouslyPlayedGames = new ArrayList<>();
 
     private GameState() {}
 
@@ -42,21 +42,14 @@ public final class GameState {
                 // fallback
                 this.secretWord = "word";
             } else {
-                this.secretWord = words.stream().findAny().orElse("word");
+                this.secretWord = words.stream()
+                    .skip((int) (Math.random() * words.size()))
+                    .findFirst()
+                    .orElse("word");
             }
         }
-        this.game = gameImpl;
         this.initialized = true;
     }
-
-    @com.fasterxml.jackson.annotation.JsonIgnore
-    public Game getGame() {
-        ensureInit();
-        return game;
-    }
-
-    // alternate accessor kept for internal use if needed
-    public Game getGameIgnoredForSerialization() { return game; }
 
     public String getSecretWord() {
         ensureInit();
@@ -76,6 +69,24 @@ public final class GameState {
     public List<Guess> getGuesses() {
         ensureInit();
         return Collections.unmodifiableList(guesses);
+    }
+
+    // record an identifier for a saved game snapshot (e.g. uuid-timestamp)
+    public synchronized void addPreviouslyPlayedGame(String id) {
+        previouslyPlayedGames.add(id);
+    }
+
+    // expose previously played game ids for consumers
+    public List<String> getPreviouslyPlayedGames() {
+        return Collections.unmodifiableList(previouslyPlayedGames);
+    }
+
+    // reset runtime state so a new game may be started; keep previouslyPlayedGames
+    public synchronized void clear() {
+        this.initialized = false;
+        this.mode = null;
+        this.secretWord = null;
+        this.guesses.clear();
     }
 
     private void ensureInit() {
