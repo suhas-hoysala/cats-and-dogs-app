@@ -1,6 +1,5 @@
 package com.suhashoysala.game.model
 
-import com.suhashoysala.game.dict.Dictionary
 import com.suhashoysala.game.state.GameState
 
 data class Guess(
@@ -16,11 +15,8 @@ object GuessFactory {
         val secret = GameState.getSecretWord()
         val guess = guessInput.lowercase().trim()
 
-        val dict = Dictionary.getFourLetterWords()
-        if (dict.isNotEmpty()) {
-            if (guess.length != secret.length) throw IllegalArgumentException("Guess must be ${secret.length} letters")
-            if (!dict.contains(guess)) throw IllegalArgumentException("Guess must be a valid word")
-        }
+        if (guess.length != secret.length) throw IllegalArgumentException("Guess must be ${secret.length} letters")
+        if (!guess.all { it.isLetter() }) throw IllegalArgumentException("Guess must contain only letters")
 
         var catsCount = 0
         var dogsCount = 0

@@ -28,6 +28,7 @@ val App = FC<Props> {
     val guesses = GameState.getGuesses().toMutableList()
     val (input, setInput) = useState("")
     val (entries, setEntries) = useState(guesses.map { it })
+    val (localError, setLocalError) = useState<String?>(null)
     val (matchStatus, setMatchStatus) = useState("Not connected")
     val (myUid, setMyUid) = useState<String?>(null)
     val (matchId, setMatchId) = useState<String?>(null)
@@ -85,11 +86,18 @@ val App = FC<Props> {
                                     val g = GuessFactory.createAndRegister(input, last)
                                     setEntries(entries + g)
                                     setInput("")
+                                    setLocalError(null)
                                 } catch (e: Throwable) {
-                                    // ignore invalid guesses for now
+                                    setLocalError(e.message ?: "Could not register guess")
                                 }
                             }
                             +"Guess"
+                        }
+                    }
+                    localError?.let { err ->
+                        p {
+                            className = cn("muted")
+                            +err
                         }
                     }
                     div {
